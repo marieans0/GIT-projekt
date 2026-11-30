@@ -1,1 +1,40 @@
-print("Hej! Mitt Smapshot-projekt fungerar!")
+from src.fetch_data import fetch_collection, fetch_images, fetch_gcps
+from src.clean_data import clean_gcps, inspect_gcps
+
+
+def main():
+    """Run the data collection and cleaning workflow."""
+
+    collection_id = 1
+
+    # Retrieve collection information
+    collection = fetch_collection(collection_id)
+
+    print("Collection ID:", collection["id"])
+    print("Name:", collection["name"])
+    print("Number of images:", collection["nImages"])
+    print("Georeferenced images:", collection["nGeoref"])
+
+    # Retrieve images
+    images = fetch_images(collection_id, limit=5)
+
+    print("\nTotal matching images:", images["count"])
+    print("Retrieved images:", len(images["rows"]))
+
+    for image in images["rows"]:
+        print(image["id"], image["title"], image["state"], sep="\t")
+
+    # Retrieve ground control points
+    all_gcps = fetch_gcps(images, collection_id)
+
+    print("\nTotal number of GCPs:", len(all_gcps))
+
+    # Clean GCP data
+    df_gcps = clean_gcps(all_gcps)
+
+    # Inspect data quality
+    inspect_gcps(df_gcps)
+
+
+if __name__ == "__main__":
+    main()
