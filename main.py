@@ -1,6 +1,11 @@
 from src.fetch_data import fetch_collection, fetch_images, fetch_gcps
-from src.clean_data import clean_gcps, inspect_gcps
-
+from src.clean_data import (
+    clean_images,
+    inspect_images,
+    clean_gcps,
+    inspect_gcps,
+    inspect_relationship
+)
 
 def main():
     """Run the data collection and cleaning workflow."""
@@ -15,14 +20,17 @@ def main():
     print("Number of images:", collection["nImages"])
     print("Georeferenced images:", collection["nGeoref"])
 
-    # Retrieve images
+        # Retrieve images
     images = fetch_images(collection_id, limit=5)
 
     print("\nTotal matching images:", images["count"])
     print("Retrieved images:", len(images["rows"]))
 
-    for image in images["rows"]:
-        print(image["id"], image["title"], image["state"], sep="\t")
+    # Clean image data
+    df_images = clean_images(images)
+
+    # Inspect image data
+    inspect_images(df_images)
 
     # Retrieve ground control points
     all_gcps = fetch_gcps(images, collection_id)
@@ -34,6 +42,9 @@ def main():
 
     # Inspect data quality
     inspect_gcps(df_gcps)
+
+    # Inspect relationship between images and GCPs
+    inspect_relationship(df_images, df_gcps)
 
 
 if __name__ == "__main__":
