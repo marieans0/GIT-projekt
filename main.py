@@ -20,7 +20,7 @@ def main():
     print("Number of images:", collection["nImages"])
     print("Georeferenced images:", collection["nGeoref"])
 
-        # Retrieve images
+    # Retrieve images
     images = fetch_images(collection_id, limit=5)
 
     print("\nTotal matching images:", images["count"])

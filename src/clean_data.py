@@ -73,8 +73,9 @@ def inspect_images(df_images):
     print(df_images.isna().sum())
 
     print("\nImage URLs:")
-    print(df_images[["image_id", "image_url"]])
+    print(df_images[["image_id", "image_url"]].to_string(index=False))
 
+    
 def clean_gcps(all_gcps):
     """Convert GCP records to a DataFrame and standardize data types."""
 
