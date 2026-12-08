@@ -1,4 +1,4 @@
-from src.fetch_data import fetch_collection, fetch_images, fetch_gcps
+from src.fetch_data import fetch_collection, fetch_images, fetch_geoloc_data
 from src.clean_data import (
     clean_images,
     inspect_images,
@@ -8,11 +8,14 @@ from src.clean_data import (
     clean_poses
 )
 from src.transform_data import transform_gcps
+from src.database import create_db_engine, test_connection
 
 def main():
     """Run the data collection and cleaning workflow."""
 
     collection_id = 1
+    limit = 5
+    offset = 5
 
     # Retrieve collection information
     collection = fetch_collection(collection_id)
@@ -23,7 +26,7 @@ def main():
     print("Georeferenced images:", collection["nGeoref"])
 
     # Retrieve images
-    images = fetch_images(collection_id, limit=5, offset=5)
+    images = fetch_images(collection_id, limit=limit, offset=offset)
 
     print("\nTotal matching images:", images["count"])
     print("Retrieved images:", len(images["rows"]))
@@ -34,11 +37,13 @@ def main():
     # Inspect image data
     inspect_images(df_images)
 
-    # Retrieve ground control points
-    all_gcps, all_poses = fetch_gcps(images, collection_id)
-    print("\nNumber of camera poses:", len(all_poses))
-    print("\nFirst camera pose:")
-    print(all_poses[0])
+    # Retrieve ground control points and camera poses
+    all_gcps, all_poses = fetch_geoloc_data(
+        images, collection_id
+    )
+
+    print("\nNumber of GCPs:", len(all_gcps))
+    print("Number of camera poses:", len(all_poses))
 
     # Clean camera pose data
     df_poses = clean_poses(all_poses)
@@ -54,11 +59,8 @@ def main():
     print("\nImage dimensions after merging camera poses:")
     print(df_images.shape)
 
-    print("\nCamera pose data:")
-    print(df_poses.to_string(index=False))
-
     print("\nMissing camera pose values:")
-    print(df_poses.isna().sum())
+    print(df_images[df_poses.columns].isna().sum())
 
      # Clean GCP data
     df_gcps = clean_gcps(all_gcps)
@@ -81,11 +83,15 @@ def main():
         "Y",
         "longitude_wgs84",
         "latitude_wgs84"
-    ]])
+    ]].head())
 
     print("\nDataFrame dimensions after transformation:")
     print(df_gcps.shape)
 
+    # Connect to the database
+    engine = create_db_engine()
+    test_connection(engine)
+    engine.dispose()
 
 if __name__ == "__main__":
     main()

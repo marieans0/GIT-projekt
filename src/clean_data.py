@@ -72,9 +72,12 @@ def inspect_images(df_images):
     print("\nMissing values in image data:")
     print(df_images.isna().sum())
 
-    print("\nImage URLs:")
-    print(df_images[["image_id", "image_url"]].to_string(index=False))
-
+    print("\nExample image URLs:")
+    print(
+        df_images[["image_id", "image_url"]]
+        .head()
+        .to_string(index=False)
+    )
     
 def clean_gcps(all_gcps):
     """Convert GCP records to a DataFrame and standardize data types."""
@@ -130,8 +133,13 @@ def inspect_gcps(df_gcps):
     print("\nMissing values per column:")
     print(df_gcps.isna().sum())
 
-    print("\nGCPs with missing values:")
-    print(df_gcps[df_gcps.isna().any(axis=1)].to_string())
+    missing_gcps = df_gcps[df_gcps.isna().any(axis=1)]
+
+    print("\nNumber of GCPs with missing values:")
+    print(len(missing_gcps))
+
+    print("\nExamples of GCPs with missing values:")
+    print(missing_gcps.head().to_string())
 
     print("\nEnabled values:")
     print(df_gcps["enabled"].value_counts(dropna=False))
@@ -148,6 +156,13 @@ def inspect_relationship(df_images, df_gcps):
 
     print("\nNumber of GCPs per image:")
     print(df_gcps.groupby("image_id").size())
+
+    print("\nAre GCP IDs unique within each geolocation?")
+    print(
+        not df_gcps.duplicated(
+            subset=["geolocation_id", "gcp_id"]
+        ).any()
+    )
 
 
 def clean_poses(all_poses):

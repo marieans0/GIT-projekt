@@ -43,8 +43,8 @@ def fetch_images(collection_id, limit=5, offset=0):
 
 # GCPs from images
 
-def fetch_gcps(images, collection_id):
-    """Retrieve ground control points for each image."""
+def fetch_geoloc_data(images, collection_id):
+    """Retrieve ground control points and camera poses for each image."""
 
     all_gcps = []
     all_poses = []

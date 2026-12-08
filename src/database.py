@@ -19,3 +19,24 @@ def create_db_engine():
     engine = create_engine(url)
 
     return engine
+
+def test_connection(engine):
+    """Test the PostgreSQL connection and PostGIS availability."""
+
+    with engine.connect() as connection:
+
+        database = connection.execute(
+            text("SELECT current_database();")
+        ).scalar()
+
+        postgis_version = connection.execute(
+            text("SELECT PostGIS_Version();")
+        ).scalar()
+
+        print("Connected to database:", database)
+        print("PostGIS version:", postgis_version)
+
+if __name__ == "__main__":
+    engine = create_db_engine()
+    test_connection(engine)
+    engine.dispose()
