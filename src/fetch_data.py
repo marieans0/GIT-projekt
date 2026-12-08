@@ -26,14 +26,16 @@ def fetch_collection(collection_id):
 
 # Images from collection
 
-def fetch_images(collection_id, limit=5):
+def fetch_images(collection_id, limit=5, offset=0):
     """Retrieve images from a selected collection."""
 
     url = f"{BASE_URL}/images"
 
     params = {
         "collection_id": collection_id,
-        "limit": limit
+        "limit": limit,
+        "offset": offset,
+        "state[]": "validated"
     }
 
     return get_json(url, params=params)
@@ -45,6 +47,7 @@ def fetch_gcps(images, collection_id):
     """Retrieve ground control points for each image."""
 
     all_gcps = []
+    all_poses = []
 
     for image in images["rows"]:
         image_id = image["id"]
@@ -59,6 +62,23 @@ def fetch_gcps(images, collection_id):
         url = f"{BASE_URL}/geolocalisations/{geolocation_id}"
 
         geolocation_data = get_json(url)
+
+        # Extract camera pose
+        pose = geolocation_data.get("pose") or {}
+
+        pose_record = {
+            "image_id": image_id,
+            "geolocation_id": geolocation_id,
+            "camera_longitude": pose.get("longitude"),
+            "camera_latitude": pose.get("latitude"),
+            "camera_altitude": pose.get("altitude"),
+            "camera_azimuth": pose.get("azimuth"),
+            "camera_tilt": pose.get("tilt"),
+            "camera_roll": pose.get("roll"),
+            "camera_focal": pose.get("focal")
+        }
+
+        all_poses.append(pose_record)
 
         # Extract ground control points
         gcps = geolocation_data["gcp_json"]
@@ -83,4 +103,4 @@ def fetch_gcps(images, collection_id):
 
             all_gcps.append(gcp_record)
 
-    return all_gcps
+    return all_gcps, all_poses

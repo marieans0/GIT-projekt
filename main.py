@@ -4,7 +4,8 @@ from src.clean_data import (
     inspect_images,
     clean_gcps,
     inspect_gcps,
-    inspect_relationship
+    inspect_relationship,
+    clean_poses
 )
 from src.transform_data import transform_gcps
 
@@ -22,7 +23,7 @@ def main():
     print("Georeferenced images:", collection["nGeoref"])
 
     # Retrieve images
-    images = fetch_images(collection_id, limit=5)
+    images = fetch_images(collection_id, limit=5, offset=5)
 
     print("\nTotal matching images:", images["count"])
     print("Retrieved images:", len(images["rows"]))
@@ -34,11 +35,32 @@ def main():
     inspect_images(df_images)
 
     # Retrieve ground control points
-    all_gcps = fetch_gcps(images, collection_id)
+    all_gcps, all_poses = fetch_gcps(images, collection_id)
+    print("\nNumber of camera poses:", len(all_poses))
+    print("\nFirst camera pose:")
+    print(all_poses[0])
 
-    print("\nTotal number of GCPs:", len(all_gcps))
+    # Clean camera pose data
+    df_poses = clean_poses(all_poses)
 
-    # Clean GCP data
+    # Merge image and camera pose data
+    df_images = df_images.merge(
+        df_poses,
+        on="image_id",
+        how="left",
+        validate="one_to_one"
+    )
+
+    print("\nImage dimensions after merging camera poses:")
+    print(df_images.shape)
+
+    print("\nCamera pose data:")
+    print(df_poses.to_string(index=False))
+
+    print("\nMissing camera pose values:")
+    print(df_poses.isna().sum())
+
+     # Clean GCP data
     df_gcps = clean_gcps(all_gcps)
 
     # Inspect data quality

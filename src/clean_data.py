@@ -148,3 +148,27 @@ def inspect_relationship(df_images, df_gcps):
 
     print("\nNumber of GCPs per image:")
     print(df_gcps.groupby("image_id").size())
+
+
+def clean_poses(all_poses):
+    """Convert camera pose records to a DataFrame."""
+
+    df_poses = pd.DataFrame(all_poses)
+
+    numeric_columns = [
+        "camera_longitude",
+        "camera_latitude",
+        "camera_altitude",
+        "camera_azimuth",
+        "camera_tilt",
+        "camera_roll",
+        "camera_focal"
+    ]
+
+    for column in numeric_columns:
+        df_poses[column] = pd.to_numeric(
+            df_poses[column],
+            errors="coerce"
+        )
+
+    return df_poses
