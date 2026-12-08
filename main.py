@@ -6,6 +6,7 @@ from src.clean_data import (
     inspect_gcps,
     inspect_relationship
 )
+from src.transform_data import transform_gcps
 
 def main():
     """Run the data collection and cleaning workflow."""
@@ -45,6 +46,23 @@ def main():
 
     # Inspect relationship between images and GCPs
     inspect_relationship(df_images, df_gcps)
+
+    # Transform GCP coordinates
+    df_gcps = transform_gcps(df_gcps)
+
+    # Inspect transformed coordinates
+    print("\nTransformed GCP coordinates:")
+    print(df_gcps[[
+        "image_id",
+        "gcp_id",
+        "X",
+        "Y",
+        "longitude_wgs84",
+        "latitude_wgs84"
+    ]])
+
+    print("\nDataFrame dimensions after transformation:")
+    print(df_gcps.shape)
 
 
 if __name__ == "__main__":
